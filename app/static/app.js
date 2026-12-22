@@ -81,42 +81,60 @@ $('authForm').addEventListener('submit', async e => {
   } catch (err) { $('authError').textContent = err.message; $('authError').classList.remove('hidden'); }
   finally { $('authSubmit').disabled = false; }
 });
-$('easyAccessBtn').addEventListener('click', () => {
-  $('easyAccessPanel').classList.toggle('hidden');
-  $('easyAccessError').classList.add('hidden');
-});
-
 $('easyAccessForm').addEventListener('submit', async e => {
   e.preventDefault();
 
   const button = $('easyAccessSubmit');
   const error = $('easyAccessError');
-
   error.classList.add('hidden');
+
+  const fullName = $('easyName').value.trim();
+  const email = $('easyEmail').value.trim().toLowerCase();
+  const password = $('easyPassword').value;
+  const confirmPassword = $('easyPasswordConfirm').value;
+
+  if (fullName.length < 2) {
+    error.textContent = 'Please enter your full name.';
+    error.classList.remove('hidden');
+    return;
+  }
+  if (password.length < 8 || password.length > 128) {
+    error.textContent = 'Your password must be between 8 and 128 characters.';
+    error.classList.remove('hidden');
+    return;
+  }
+  if (password !== confirmPassword) {
+    error.textContent = 'The passwords do not match.';
+    error.classList.remove('hidden');
+    $('easyPasswordConfirm').focus();
+    return;
+  }
+
   button.disabled = true;
-  button.textContent = 'Creating your workspace...';
+  button.innerHTML = 'Creating your workspace…';
 
   try {
     const result = await api('/api/auth/easy-access', {
       method: 'POST',
-      body: JSON.stringify({
-        full_name: $('easyName').value.trim(),
-        email: $('easyEmail').value.trim().toLowerCase()
-      })
+      body: JSON.stringify({ full_name: fullName, email, password })
     }, false);
 
     setToken(result.access_token);
     currentUser = result.user;
-
-    $('easyAccessForm').reset();
     await enterApp();
 
+    if (!$('appShell').classList.contains('hidden')) {
+      $('easyAccessForm').reset();
+      showToast('Your DocMind account is ready. Welcome!');
+    } else {
+      setToken('');
+    }
   } catch (err) {
-    error.textContent = err.message;
+    error.textContent = err.message || 'Unable to create your account. Please try again.';
     error.classList.remove('hidden');
   } finally {
     button.disabled = false;
-    button.textContent = 'Enter DocMind →';
+    button.innerHTML = 'Create workspace <span>→</span>';
   }
 });
 $('verifyForm').addEventListener('submit', async e => {

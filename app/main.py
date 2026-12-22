@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func, desc
+from sqlalchemy.exc import IntegrityError
 
 
 from app.config import settings
@@ -226,34 +227,35 @@ def easy_access(
     response: Response,
     db: Session = Depends(get_db),
 ):
+    """Create a password-based account without the email OTP step."""
     if not settings.allow_registration:
-        raise HTTPException(
-            status_code=403,
-            detail="Demo registration is currently disabled."
-        )
+        raise HTTPException(status_code=403, detail="New account registration is currently disabled.")
 
     email = normalize_email(str(payload.email))
-
-    existing_user = db.scalar(
-        select(User).where(User.email == email)
-    )
-
-    if existing_user:
+    if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(
             status_code=409,
-            detail="This email already has an account. Please use your normal sign-in."
+            detail="This email already has an account. Sign in or use password recovery."
         )
 
     user = User(
         email=email,
         full_name=payload.full_name.strip(),
-        password_hash=hash_password(secrets.token_urlsafe(48)),
-        email_verified=False,
+        password_hash=hash_password(payload.password),
+        # Quick signup skips the OTP ownership check. The password is still required
+        # for every future email/password login; this does not prove mailbox ownership.
+        email_verified=True,
     )
-
-    db.add(user)
-    db.commit()
-    db.refresh(user)
+    try:
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this email already exists. Please sign in instead."
+        )
 
     return issue_login(response, request, db, user)
 

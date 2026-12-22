@@ -7,3 +7,83 @@
 @media(max-width:1050px){.sidebar{width:238px;flex-basis:238px}.chat-layout{grid-template-columns:175px minmax(0,1fr)}.metric-grid{grid-template-columns:repeat(2,1fr)}.overview-grid{grid-template-columns:1fr}.view{padding-left:28px;padding-right:28px}}
 @media(max-width:760px){.auth-screen{grid-template-columns:1fr}.auth-story{display:none}.auth-panel{padding:26px 23px;min-height:100vh}.auth-mobile-brand{display:flex;align-self:flex-start;margin-bottom:45px}.auth-card{margin:auto 0}.auth-legal{margin-top:40px}.sidebar{position:fixed;left:-280px;top:0;height:100vh;min-height:100vh;transition:left .25s;box-shadow:var(--shadow)}.sidebar.open{left:0}.mobile-only{display:inline-grid;place-items:center}.topbar{padding:0 16px;height:58px}.topbar-right{gap:10px}.secure-pill{display:none}.view{padding:25px 16px 40px}.overview-heading,.page-heading{align-items:flex-start;flex-direction:column}.overview-heading h1,.page-heading h1{font-size:29px}.overview-heading>.primary-btn,.page-heading>.primary-btn{align-self:stretch}.metric-grid{gap:9px}.metric-card{padding:14px;min-height:120px}.metric-card>strong{font-size:25px}.overview-grid{gap:11px}.chat-view{height:calc(100vh - 58px);padding:0}.chat-layout{display:block}.chat-history-panel{display:none}.chat-main{height:100%}.chat-titlebar{padding:14px 16px}.chat-titlebar h2{font-size:14px}.chat-scroll{padding:20px 15px}.welcome-wrap{margin-top:8px}.welcome-wrap h1{font-size:29px}.welcome-wrap>p{font-size:11px}.suggestion-grid{gap:7px;margin:20px auto 14px}.suggestion{padding:9px;gap:7px}.suggestion-icon{width:27px;height:27px}.suggestion b{font-size:9px}.suggestion small{font-size:8px}.empty-upload{padding:10px;gap:8px}.empty-upload small{font-size:8px}.composer-wrap{width:calc(100% - 28px);padding-bottom:10px}.composer-notice{font-size:8px}.disclaimer{font-size:8px}.library-stats{grid-template-columns:repeat(2,1fr);gap:8px}.library-toolbar{align-items:flex-start;flex-direction:column}.library-filters{width:100%;flex-wrap:wrap}.search-box{flex:1;min-width:150px}.library-filters select{flex:1;max-width:none}.library-panel{padding:13px}.doc-row{gap:8px}.doc-actions button{padding:0 6px}.doc-actions button span{display:none}.settings-layout{grid-template-columns:1fr}.settings-nav{display:flex;overflow:auto}.settings-nav button{white-space:nowrap}.settings-section{padding:16px}.page-heading{margin-bottom:20px}.modal-card{padding:21px}.top-upload-btn{font-size:10px}.breadcrumb{font-size:10px}.breadcrumb span{padding:0 4px}}
 @media(max-width:400px){.metric-grid{grid-template-columns:1fr 1fr}.metric-card{padding:11px}.metric-top{font-size:9px}.metric-icon{width:25px;height:25px}.suggestion-grid{grid-template-columns:1fr}.auth-panel{padding:22px 18px}.form-heading h2{font-size:30px}}
+
+
+/* Quick password sign-up */
+.quick-signup {
+  width: 100%;
+  margin: 0 auto;
+  padding: 19px 20px 20px;
+  border: 1px solid #2a3b5c;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #14213a 0%, #101a2e 100%);
+  box-shadow: 0 14px 38px #0002;
+}
+.quick-signup-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.quick-signup-heading h3 {
+  margin: 0;
+  color: #edf2ff;
+  font: 600 17px var(--display);
+  letter-spacing: -.35px;
+}
+.quick-signup-heading p {
+  margin: 5px 0 0;
+  color: #8f9fbb;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.quick-badge {
+  flex: none;
+  border: 1px solid #718cff50;
+  border-radius: 30px;
+  padding: 5px 8px;
+  color: #a9b9ff;
+  background: #708aff12;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .9px;
+}
+.quick-signup .field {
+  margin: 12px 0;
+  gap: 7px;
+}
+.quick-signup .field input {
+  height: 44px;
+  background: #0e192d;
+}
+.quick-signup-note {
+  margin: 12px 0;
+  color: #8392ad;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.quick-signup .full-btn {
+  margin-top: 5px;
+}
+.auth-card:has(.quick-signup) {
+  width: min(100%, 460px);
+}
+.auth-card .or-divider {
+  margin: 19px 0 16px;
+}
+@media (max-width: 760px) {
+  .auth-panel {
+    padding: 22px 18px 28px;
+  }
+  .auth-mobile-brand {
+    margin-bottom: 22px;
+  }
+  .auth-card {
+    width: min(100%, 460px);
+    padding: 0;
+  }
+  .quick-signup {
+    padding: 16px;
+  }
+}

@@ -44,27 +44,45 @@
             <button id="authSubmit" class="primary-btn full-btn" type="submit">Sign in <span>→</span></button>
           </form>
           <p class="switch-auth"><span id="switchText">New to DocMind?</span> <button id="switchAuth" type="button">Create an account</button></p>
-          <div class="or-divider"><span>or explore DocMind instantly</span>
-            <form id="easyAccessForm">
-              <div class="field">
-                <label for="easyName">Your name</label>
-                <input id="easyName" type="text" placeholder="Your full name"
-                      minlength="2" maxlength="120" required />
+          <div class="or-divider"><span>or create a password account</span></div>
+          <section class="quick-signup" aria-labelledby="quickSignupTitle">
+            <div class="quick-signup-heading">
+              <div>
+                <h3 id="quickSignupTitle">Quick sign up</h3>
+                <p>Create your own private DocMind workspace.</p>
               </div>
-
+              <span class="quick-badge">FAST SETUP</span>
+            </div>
+            <form id="easyAccessForm" novalidate>
               <div class="field">
-                <label for="easyEmail">Your email</label>
-                <input id="easyEmail" type="email" placeholder="you@example.com"
-                      required />
+                <label for="easyName">Full name</label>
+                <input id="easyName" name="name" type="text" placeholder="Your full name"
+                       autocomplete="name" minlength="2" maxlength="120" required />
               </div>
-
-              <div id="easyAccessError" class="inline-error hidden"></div>
-
+              <div class="field">
+                <label for="easyEmail">Email address</label>
+                <input id="easyEmail" name="email" type="email" placeholder="you@example.com"
+                       autocomplete="email" required />
+              </div>
+              <div class="field">
+                <label for="easyPassword">Create password</label>
+                <input id="easyPassword" name="password" type="password"
+                       placeholder="At least 8 characters" autocomplete="new-password"
+                       minlength="8" maxlength="128" required />
+              </div>
+              <div class="field">
+                <label for="easyPasswordConfirm">Confirm password</label>
+                <input id="easyPasswordConfirm" name="password_confirm" type="password"
+                       placeholder="Enter your password again" autocomplete="new-password"
+                       minlength="8" maxlength="128" required />
+              </div>
+              <p class="quick-signup-note">This quick option skips the email code. Use an address you control; existing accounts must sign in normally.</p>
+              <div id="easyAccessError" class="inline-error hidden" role="alert"></div>
               <button id="easyAccessSubmit" class="primary-btn full-btn" type="submit">
-                Enter DocMind →
+                Create workspace <span>→</span>
               </button>
             </form>
-          </div>
+          </section>
         </div>
 
         <div id="verifyPanel" class="auth-subpanel hidden">
