@@ -3,86 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b1020" />
-  <meta name="description" content="Upload your documents and ask AI questions with answers grounded in your sources." />
-  <title>AI Document Intelligence</title>
+  <meta name="theme-color" content="#0a1020" />
+  <meta name="description" content="Your private AI workspace for documents, research and grounded answers." />
+  <title>DocMind — AI Document Intelligence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.0.0" />
 </head>
 <body>
   <div id="authScreen" class="auth-screen">
-    <div class="auth-art">
-      <div class="brand"><div class="brand-mark">✳</div><span>doc<span class="brand-accent">mind</span></span></div>
-      <div class="auth-copy">
-        <div class="eyebrow"><span class="pulse-dot"></span> YOUR KNOWLEDGE, UNLOCKED</div>
+    <section class="auth-story">
+      <div class="brand"><span class="brand-mark">✳</span><span>doc<span class="brand-accent">mind</span></span></div>
+      <div class="story-content">
+        <div class="eyebrow"><i></i> YOUR KNOWLEDGE, UNLOCKED</div>
         <h1>Every document.<br><span>One intelligent</span><br>conversation.</h1>
         <p>Bring your files together, ask better questions, and get answers grounded in the information you trust.</p>
-        <div class="auth-proof"><div class="proof-icon">⌁</div><div><strong>Answers with sources</strong><small>Know exactly where your answer came from.</small></div></div>
+        <div class="story-points">
+          <div><span class="point-icon">⌁</span><span><b>Answers with sources</b><small>Know where every answer came from.</small></span></div>
+          <div><span class="point-icon">◈</span><span><b>Your private workspace</b><small>Your files and conversations stay yours.</small></span></div>
+          <div><span class="point-icon">✧</span><span><b>Powered by Gemini</b><small>Search across your knowledge with AI.</small></span></div>
+        </div>
       </div>
-      <div class="auth-orb orb-one"></div><div class="auth-orb orb-two"></div>
-      <div class="auth-foot">AI DOCUMENT INTELLIGENCE <span>·</span> BUILT FOR THINKERS</div>
-    </div>
-    <div class="auth-panel">
-      <div class="auth-mobile-brand brand"><div class="brand-mark">✳</div><span>doc<span class="brand-accent">mind</span></span></div>
-      <div class="auth-form-wrap">
-        <div class="form-heading"><div class="eyebrow muted">WELCOME TO DOCMIND</div><h2 id="authTitle">Welcome back</h2><p id="authSubtitle">Sign in to continue to your workspace.</p></div>
-        <form id="authForm">
-          <div id="nameField" class="field hidden"><label for="fullName">Full name</label><input id="fullName" type="text" placeholder="Your name" autocomplete="name" /></div>
-          <div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@company.com" autocomplete="email" required /></div>
-          <div class="field"><div class="field-label-row"><label for="password">Password</label><span id="passwordHint">At least 8 characters</span></div><input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required minlength="8" /></div>
-          <div id="authError" class="inline-error hidden"></div>
-          <button id="authSubmit" class="primary-btn full-btn" type="submit">Sign in <span>→</span></button>
-        </form>
-        <p class="switch-auth"><span id="switchText">New to DocMind?</span> <button id="switchAuth" type="button">Create an account</button></p>
-        <div class="secure-note">⌑ &nbsp;Your workspace is private and protected.</div>
+      <div class="story-footer">AI DOCUMENT INTELLIGENCE <span>·</span> BUILT FOR THINKERS</div>
+      <div class="glow glow-one"></div><div class="glow glow-two"></div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-mobile-brand brand"><span class="brand-mark">✳</span><span>doc<span class="brand-accent">mind</span></span></div>
+      <div class="auth-card">
+        <div id="authFormPanel">
+          <div class="form-heading"><div class="eyebrow muted">WELCOME TO DOCMIND</div><h2 id="authTitle">Welcome back</h2><p id="authSubtitle">Sign in to continue to your workspace.</p></div>
+          <button id="googleSignIn" class="google-btn" type="button"><span class="google-g">G</span><span>Continue with Google</span></button><p id="googleHelp" class="provider-help">Google sign-in needs an OAuth client configured by the administrator.</p>
+          <div class="or-divider"><span>or continue with email</span></div>
+          <form id="authForm">
+            <div id="nameField" class="field hidden"><label for="fullName">Full name</label><input id="fullName" type="text" placeholder="Your name" autocomplete="name" /></div>
+            <div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email" required /></div>
+            <div class="field"><div class="field-label-row"><label for="password">Password</label><button id="forgotLink" type="button" class="quiet-link">Forgot password?</button></div><input id="password" type="password" placeholder="At least 8 characters" autocomplete="current-password" required minlength="8" /></div>
+            <div id="authError" class="inline-error hidden"></div>
+            <button id="authSubmit" class="primary-btn full-btn" type="submit">Sign in <span>→</span></button>
+          </form>
+          <p class="switch-auth"><span id="switchText">New to DocMind?</span> <button id="switchAuth" type="button">Create an account</button></p>
+        </div>
+
+        <div id="verifyPanel" class="auth-subpanel hidden">
+          <button class="back-link" id="backToAuth">← Back to sign in</button>
+          <div class="form-heading"><div class="eyebrow muted">ONE LAST STEP</div><h2>Check your inbox</h2><p>Enter the six-digit code we sent to <strong id="verifyEmailLabel"></strong>.</p></div>
+          <form id="verifyForm"><div class="field"><label for="verifyCode">Verification code</label><input id="verifyCode" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required /></div><div id="verifyError" class="inline-error hidden"></div><button class="primary-btn full-btn" type="submit">Verify email <span>→</span></button></form>
+          <p class="small-note">Codes expire after 10 minutes. <button id="resendCode" class="quiet-link" type="button">Send a new code</button></p>
+        </div>
+
+        <div id="forgotPanel" class="auth-subpanel hidden">
+          <button class="back-link" id="backFromForgot">← Back to sign in</button>
+          <div class="form-heading"><div class="eyebrow muted">ACCOUNT RECOVERY</div><h2>Reset your password</h2><p>We'll send a recovery code to the email address on your account.</p></div>
+          <form id="forgotForm"><div class="field"><label for="forgotEmail">Email address</label><input id="forgotEmail" type="email" required placeholder="you@example.com" /></div><div id="forgotError" class="inline-error hidden"></div><button class="primary-btn full-btn" type="submit">Send recovery code <span>→</span></button></form>
+          <form id="resetForm" class="hidden reset-form"><div class="field"><label for="resetCode">Recovery code</label><input id="resetCode" inputmode="numeric" maxlength="6" required /></div><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" required /></div><div id="resetError" class="inline-error hidden"></div><button class="primary-btn full-btn" type="submit">Update password <span>→</span></button></form>
+        </div>
       </div>
-      <div class="auth-panel-foot">© 2026 DocMind AI</div>
-    </div>
+      <div class="auth-legal">⌑ &nbsp;Your workspace is private and protected. <span>© 2026 DocMind</span></div>
+    </section>
   </div>
 
   <div id="appShell" class="app-shell hidden">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-top">
-        <div class="brand"><div class="brand-mark">✳</div><span>doc<span class="brand-accent">mind</span></span></div>
-        <button id="closeSidebar" class="icon-btn mobile-only" aria-label="Close menu">×</button>
-      </div>
-      <button id="newChatBtn" class="new-chat-btn"><span class="plus-icon">＋</span> New conversation <span class="shortcut">⌘ K</span></button>
-      <div class="side-section"><div class="section-label">WORKSPACE <button id="uploadSideBtn" class="tiny-add" title="Upload document">＋</button></div>
-        <div class="nav-item active" data-nav="chat"><span class="nav-icon">◈</span> Ask your documents</div>
-        <div class="nav-item" data-nav="library"><span class="nav-icon">▤</span> Document library <span id="navDocCount" class="nav-count">0</span></div>
-      </div>
-      <div class="side-section doc-side-section"><div class="section-label">YOUR SOURCES <span id="sourceCountLabel">0</span></div><div id="sidebarDocs" class="sidebar-docs"><div class="empty-side">Your uploaded files<br>will appear here.</div></div></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header"><div class="brand"><span class="brand-mark">✳</span><span>doc<span class="brand-accent">mind</span></span></div><button id="closeSidebar" class="icon-btn mobile-only">×</button></div>
+      <button id="newChatBtn" class="new-chat-btn"><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="chat"><span>◈</span> AI workspace</button>
+        <button class="nav-item" data-view="library"><span>▤</span> Document library <b id="navDocCount">0</b></button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="history-header"><span>RECENT CONVERSATIONS</span><button id="refreshHistory" title="Refresh conversations">↻</button></div>
+      <div id="conversationList" class="conversation-list"><div class="side-empty">Your saved chats will appear here.</div></div>
       <div class="sidebar-bottom">
-        <div class="plan-card"><div class="plan-icon">✧</div><div><strong>Personal workspace</strong><small>Your private knowledge base</small></div></div>
-        <div class="user-row"><div id="userAvatar" class="avatar">U</div><div class="user-meta"><strong id="userName">User</strong><small id="userEmail">user@email.com</small></div><button id="logoutBtn" class="icon-btn" title="Sign out">↗</button></div>
+        <div class="storage-mini"><div class="storage-mini-top"><span>KNOWLEDGE BASE</span><span id="sidebarStorage">0 MB</span></div><div class="storage-track"><i id="storageBar"></i></div><small><span id="sidebarReady">0</span> indexed documents</small></div>
+        <button id="accountMenu" class="account-row"><span id="userAvatar" class="avatar">U</span><span class="account-meta"><b id="userName">User</b><small id="userEmail">user@email.com</small></span><span class="account-more">···</span></button>
+        <button id="logoutBtn" class="logout-link">↗ &nbsp;Sign out</button>
       </div>
     </aside>
+
     <main class="main-area">
-      <header class="topbar"><div class="topbar-left"><button id="openSidebar" class="icon-btn mobile-only" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumbPage">Ask your documents</strong></div></div><div class="topbar-right"><div class="status-pill"><span class="pulse-dot"></span> AI workspace</div><button id="topUploadBtn" class="top-upload-btn"><span>＋</span> Add documents</button></div></header>
-      <section id="chatView" class="view chat-view">
-        <div class="chat-scroll" id="chatScroll"><div class="welcome-wrap" id="welcomeState">
-          <div class="welcome-symbol"><div class="symbol-core">✳</div><div class="symbol-ring ring-a"></div><div class="symbol-ring ring-b"></div></div>
-          <div class="eyebrow centered"><span class="pulse-dot"></span> YOUR AI KNOWLEDGE ASSISTANT</div>
-          <h1>Good questions deserve<br><span>grounded answers.</span></h1>
-          <p class="welcome-description">Ask anything about your documents. DocMind finds the relevant passages and gives you an answer with sources you can verify.</p>
-          <div class="suggestion-grid">
-            <button class="suggestion" data-prompt="Summarize the key points in my documents."><span class="suggestion-icon violet">✧</span><span><strong>Give me a summary</strong><small>Find the key ideas across my files</small></span><span class="suggestion-arrow">↗</span></button>
-            <button class="suggestion" data-prompt="What are the most important facts and figures in my documents?"><span class="suggestion-icon blue">▥</span><span><strong>Find key information</strong><small>Surface facts, figures and details</small></span><span class="suggestion-arrow">↗</span></button>
-            <button class="suggestion" data-prompt="Compare the main themes across my uploaded documents."><span class="suggestion-icon amber">⇄</span><span><strong>Compare my sources</strong><small>Connect ideas across documents</small></span><span class="suggestion-arrow">↗</span></button>
-            <button class="suggestion" data-prompt="What questions should I ask based on these documents?"><span class="suggestion-icon green">⌕</span><span><strong>Explore what's inside</strong><small>Discover useful follow-up questions</small></span><span class="suggestion-arrow">↗</span></button>
-          </div>
-          <div class="empty-upload"><div class="upload-mini-icon">⇧</div><div><strong>Your knowledge base starts here</strong><small>Upload PDF, DOCX or TXT files to start asking questions.</small></div><button id="welcomeUploadBtn" class="text-btn">Upload files <span>→</span></button></div>
-        </div><div id="messages" class="messages"></div></div>
-        <div class="composer-wrap"><div id="composerNotice" class="composer-notice">Answers are generated from your uploaded documents and include source references.</div><form id="chatForm" class="composer"><textarea id="questionInput" rows="1" placeholder="Ask a question about your documents..." disabled></textarea><div class="composer-bottom"><div class="composer-hint"><span>↵</span> to send <span class="hint-divider">·</span> <span>⇧ ↵</span> for new line</div><button id="sendBtn" class="send-btn" type="submit" disabled aria-label="Send message">↑</button></div></form><div class="disclaimer">DocMind can make mistakes. Always verify important information against your original sources.</div></div>
+      <header class="topbar"><div class="topbar-left"><button id="openSidebar" class="icon-btn mobile-only">☰</button><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumbPage">Overview</strong></div></div><div class="topbar-right"><span class="secure-pill"><i></i> Private workspace</span><button id="topUploadBtn" class="primary-btn compact">＋ Add documents</button></div></header>
+
+      <section id="overviewView" class="view overview-view">
+        <div class="overview-heading"><div><div class="eyebrow muted">YOUR WORKSPACE</div><h1>Good to see you, <span id="greetingName">there</span>.</h1><p>Your documents, conversations and knowledge — all in one place.</p></div><button id="overviewUploadBtn" class="primary-btn">＋ Upload documents</button></div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>Documents</span><span class="metric-icon blue">▤</span></div><strong id="metricDocs">0</strong><small>In your private library</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Indexed passages</span><span class="metric-icon violet">⌘</span></div><strong id="metricChunks">0</strong><small>Ready for semantic search</small></article>
+          <article class="metric-card"><div class="metric-top"><span>AI answers</span><span class="metric-icon teal">✧</span></div><strong id="metricAnswers">0</strong><small>Across your conversations</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Storage used</span><span class="metric-icon amber">▣</span></div><strong id="metricStorage">0 MB</strong><small>Original files stored</small></article>
+        </div>
+        <div class="overview-grid">
+          <section class="surface-card recent-card"><div class="surface-heading"><div><h3>Recently added</h3><p>Your latest documents</p></div><button class="text-action" data-go="library">View library →</button></div><div id="recentDocuments" class="recent-documents"><div class="empty-state">Your recently added documents will appear here.</div></div></section>
+          <section class="surface-card quick-card"><div class="surface-heading"><div><h3>Start exploring</h3><p>Pick up where your thinking begins</p></div></div><button id="quickAsk" class="quick-action"><span class="quick-icon purple">◈</span><span><b>Ask your documents</b><small>Get grounded answers from your files</small></span><span>↗</span></button><button id="quickUpload" class="quick-action"><span class="quick-icon blue">＋</span><span><b>Add to your knowledge base</b><small>Upload PDF, DOCX or TXT documents</small></span><span>↗</span></button><button id="quickSettings" class="quick-action"><span class="quick-icon teal">⚙</span><span><b>Manage your account</b><small>Profile, password and active sessions</small></span><span>↗</span></button></section>
+        </div>
+        <div id="systemNotice" class="system-notice hidden"></div>
       </section>
-      <section id="libraryView" class="view library-view hidden"><div class="page-heading"><div><div class="eyebrow muted">YOUR KNOWLEDGE BASE</div><h1>Document library</h1><p>Manage the files that power your AI knowledge assistant.</p></div><button id="libraryUploadBtn" class="primary-btn">＋ Upload documents</button></div><div class="stats-row"><div class="stat-card"><span class="stat-icon blue-bg">▤</span><div><small>Total documents</small><strong id="statDocuments">0</strong></div></div><div class="stat-card"><span class="stat-icon violet-bg">⌘</span><div><small>Indexed passages</small><strong id="statChunks">0</strong></div></div><div class="stat-card"><span class="stat-icon green-bg">✓</span><div><small>Ready to search</small><strong id="statReady">0</strong></div></div></div><div class="library-panel"><div class="panel-heading"><div><h3>Your documents</h3><p id="librarySubheading">Files in your private workspace</p></div><div class="search-docs"><span>⌕</span><input id="docSearch" placeholder="Search documents" /></div></div><div id="documentList" class="document-list"><div class="loading-state">Loading your documents...</div></div></div></section>
+
+      <section id="chatView" class="view chat-view hidden">
+        <div class="chat-layout"><aside class="chat-history-panel"><div class="history-panel-heading"><span>CONVERSATIONS</span><button id="newChatPanel" class="tiny-icon" title="New conversation">＋</button></div><div id="chatConversationList" class="chat-history-list"></div></aside>
+          <div class="chat-main"><div class="chat-titlebar"><div><div class="eyebrow muted">DOCUMENT INTELLIGENCE</div><h2 id="chatTitle">New conversation</h2></div><button id="chatNewBtn" class="secondary-btn">＋ New chat</button></div>
+            <div class="chat-scroll" id="chatScroll"><div class="welcome-wrap" id="welcomeState"><div class="welcome-symbol"><span>✳</span><i></i><i></i></div><div class="eyebrow centered"><i></i> YOUR AI KNOWLEDGE ASSISTANT</div><h1>Good questions deserve<br><span>grounded answers.</span></h1><p>Ask anything about your documents. DocMind finds relevant passages and gives you an answer with sources you can verify.</p><div class="suggestion-grid"><button class="suggestion" data-prompt="Summarize the key points in my documents."><span class="suggestion-icon violet">✧</span><span><b>Give me a summary</b><small>Find the key ideas across my files</small></span><span>↗</span></button><button class="suggestion" data-prompt="What are the most important facts and figures in my documents?"><span class="suggestion-icon blue">▥</span><span><b>Find key information</b><small>Surface facts, figures and details</small></span><span>↗</span></button><button class="suggestion" data-prompt="Compare the main themes across my uploaded documents."><span class="suggestion-icon amber">⇄</span><span><b>Compare my sources</b><small>Connect ideas across documents</small></span><span>↗</span></button><button class="suggestion" data-prompt="What questions should I ask based on these documents?"><span class="suggestion-icon green">⌕</span><span><b>Explore what's inside</b><small>Discover useful follow-up questions</small></span><span>↗</span></button></div><div class="empty-upload"><span>⇧</span><div><b>Your knowledge base starts here</b><small>Upload PDF, DOCX or TXT files to start asking questions.</small></div><button id="welcomeUploadBtn" class="text-action">Upload files →</button></div></div><div id="messages" class="messages"></div></div>
+            <div class="composer-wrap"><div id="composerNotice" class="composer-notice">Answers are generated from your uploaded documents and include source references.</div><form id="chatForm" class="composer"><textarea id="questionInput" rows="1" placeholder="Ask a question about your documents…" disabled></textarea><div class="composer-bottom"><span>↵ to send · ⇧ ↵ for new line</span><button id="sendBtn" type="submit" disabled>↑</button></div></form><div class="disclaimer">DocMind can make mistakes. Verify important information against your original sources.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="libraryView" class="view library-view hidden">
+        <div class="page-heading"><div><div class="eyebrow muted">YOUR KNOWLEDGE BASE</div><h1>Document library</h1><p>Organize, search and manage the files that power your AI workspace.</p></div><button id="libraryUploadBtn" class="primary-btn">＋ Upload documents</button></div>
+        <div class="library-stats"><div><small>Total documents</small><b id="statDocuments">0</b></div><div><small>Indexed passages</small><b id="statChunks">0</b></div><div><small>Ready to search</small><b id="statReady">0</b></div><div><small>Need attention</small><b id="statFailed">0</b></div></div>
+        <section class="surface-card library-panel"><div class="library-toolbar"><div><h3>Your documents</h3><p id="librarySubheading">Files in your private workspace</p></div><div class="library-filters"><label class="search-box"><span>⌕</span><input id="docSearch" placeholder="Search documents" /></label><select id="folderFilter"><option value="">All folders</option></select><select id="statusFilter"><option value="">All statuses</option><option value="ready">Ready</option><option value="failed">Failed</option><option value="processing">Processing</option></select></div></div><div id="documentList" class="document-list"><div class="empty-state">Loading your documents…</div></div></section>
+      </section>
+
+      <section id="settingsView" class="view settings-view hidden">
+        <div class="page-heading"><div><div class="eyebrow muted">PREFERENCES & SECURITY</div><h1>Settings</h1><p>Manage your profile, sign-in methods and active sessions.</p></div></div>
+        <div class="settings-layout"><nav class="settings-nav"><button class="active" data-settings="profile">◉ &nbsp;Profile</button><button data-settings="security">◇ &nbsp;Security</button><button data-settings="sessions">▣ &nbsp;Active sessions</button></nav>
+          <div class="settings-content">
+            <section id="settingsProfile" class="settings-section"><div class="settings-section-heading"><h2>Profile information</h2><p>Update the name shown in your DocMind workspace.</p></div><form id="profileForm" class="settings-form"><div class="profile-preview"><span id="settingsAvatar" class="avatar large">U</span><span><b id="settingsEmail">user@email.com</b><small id="googleStatus">Email account</small></span></div><div class="field"><label for="profileName">Full name</label><input id="profileName" required minlength="2" maxlength="120" /></div><div id="profileError" class="inline-error hidden"></div><button class="primary-btn" type="submit">Save changes</button></form><div class="settings-divider"></div><div class="settings-section-heading"><h2>Connected accounts</h2><p>Connect Google to use it as a sign-in method.</p></div><div class="connected-account"><span class="google-g">G</span><span><b>Google</b><small id="googleConnectionText">Not connected</small></span><a id="connectGoogle" class="secondary-btn" href="/api/auth/google/start">Connect Google</a></div></section>
+            <section id="settingsSecurity" class="settings-section hidden"><div class="settings-section-heading"><h2>Password & security</h2><p>Choose a strong password and keep your account protected.</p></div><form id="passwordForm" class="settings-form"><div id="currentPasswordField" class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required /></div><div class="field"><label for="newPasswordSettings">New password</label><input id="newPasswordSettings" type="password" minlength="8" autocomplete="new-password" required /></div><div id="passwordError" class="inline-error hidden"></div><button id="passwordSubmit" class="primary-btn" type="submit">Update password</button></form><p id="passwordHelp" class="settings-help">Use a unique password of at least 8 characters.</p></section>
+            <section id="settingsSessions" class="settings-section hidden"><div class="settings-section-heading"><h2>Active sessions</h2><p>Review devices that are currently signed in to your account.</p></div><div id="sessionList" class="session-list"><div class="empty-state">Loading sessions…</div></div></section>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
   <input id="fileInput" type="file" accept=".pdf,.docx,.txt" multiple hidden />
   <div id="toast" class="toast"></div>
-  <div id="uploadOverlay" class="upload-overlay hidden"><div class="upload-modal"><button id="closeUpload" class="modal-close">×</button><div class="modal-icon">⇧</div><h2>Add to your knowledge base</h2><p>Upload documents and DocMind will make their contents searchable.</p><div id="dropZone" class="drop-zone"><div class="drop-icon">▧</div><strong>Drop your files here</strong><span>or <button id="browseFiles" class="inline-link" type="button">browse files</button></span><small>PDF, DOCX or TXT · Up to 15 MB per file</small></div><div id="uploadProgress" class="upload-progress hidden"></div><div class="modal-footer"><span>Files are private to your account.</span><button id="doneUpload" class="primary-btn" disabled>Done</button></div></div></div>
-  <script src="/static/app.js"></script>
+  <div id="uploadOverlay" class="modal-overlay hidden"><div class="modal-card"><button id="closeUpload" class="modal-close">×</button><div class="modal-icon">⇧</div><h2>Add to your knowledge base</h2><p>Upload documents and DocMind will make their contents searchable.</p><div class="field folder-input"><label for="uploadFolder">Save in folder</label><input id="uploadFolder" value="General" maxlength="120" placeholder="General" /></div><div id="dropZone" class="drop-zone"><div class="drop-icon">▧</div><b>Drop your files here</b><span>or <button id="browseFiles" class="inline-link" type="button">browse files</button></span><small>PDF, DOCX or TXT · Up to 15 MB per file</small></div><div id="uploadProgress" class="upload-progress hidden"></div><div class="modal-footer"><span>Files are private to your account.</span><button id="doneUpload" class="primary-btn" disabled>Done</button></div></div></div>
+  <script src="/static/app.js?v=2.0.0"></script>
 </body>
 </html>

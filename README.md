@@ -1,49 +1,34 @@
-# DocMind — AI Document Intelligence
+# DocMind 2.0 — AI Document Intelligence
 
-A multi-user Retrieval-Augmented Generation (RAG) application. Users create an account, upload PDF/DOCX/TXT documents, and ask questions answered from retrieved document passages with source references.
+DocMind is a multi-user Retrieval-Augmented Generation (RAG) workspace. Users can sign in with email/password or Google, upload PDF/DOCX/TXT documents, organize files, and ask Gemini questions grounded in retrieved passages. Conversations are saved per user and include source excerpts.
 
-## Features
+## What's implemented
 
-- Email/password registration and login (JWT sessions; Argon2 password hashing).
-- Per-user document isolation: users can only retrieve, list, and delete their own files and chunks.
-- PDF, DOCX and TXT text extraction.
-- Overlapping text chunking with configurable limits.
-- Gemini embeddings (`gemini-embedding-001`) and cosine-similarity retrieval.
-- Gemini answer generation (`gemini-2.5-flash`) constrained to retrieved source excerpts.
-- Source filename, page number, excerpt, and similarity score returned with answers.
-- Responsive SaaS-style UI served by FastAPI; no separate frontend hosting is required.
-- SQLite for local development; PostgreSQL supported for hosted deployments.
-- Dockerfile, health endpoint, and starter tests.
+### Authentication and account security
+- Email/password registration with six-digit email verification.
+- Google OAuth 2.0 sign-in and account linking for verified matching email addresses.
+- Short-lived JWT access tokens (15 minutes by default).
+- Rotating opaque refresh tokens stored as hashes in PostgreSQL/SQLite and delivered in an HttpOnly cookie.
+- Logout, forgot-password email codes, password reset, profile editing, password changes, and active-session revocation.
+- Existing accounts are migrated as email-verified; existing Argon2 hashes are preserved.
 
-## Architecture
+### Documents
+- PDF, DOCX and TXT extraction; page references for PDFs.
+- Per-user document isolation, duplicate detection, folder labels, filename search and status filters.
+- Original-file persistence: Cloudflare R2 in production; local disk fallback during development.
+- Download, delete, move-to-folder and retry indexing for stored originals.
+- Processing status and error messages are returned to the UI.
 
-```text
-Browser
-  │
-  ▼
-FastAPI + static web UI
-  ├── Authentication (JWT + Argon2)
-  ├── Document ingestion
-  │     ├── PDF / DOCX / TXT extraction
-  │     ├── Text chunking
-  │     └── Gemini embedding API
-  ├── Retrieval
-  │     ├── Per-user chunk filtering
-  │     └── Cosine similarity ranking
-  └── Grounded response generation (Gemini)
-        │
-        ▼
-SQLite locally / PostgreSQL when deployed
-  ├── Users
-  ├── Documents
-  └── Embedded text chunks
-```
+### AI workspace and dashboard
+- Gemini embeddings and grounded answer generation using the existing RAG functions.
+- Saved conversations, message history, rename/delete conversation APIs and source cards.
+- Dashboard statistics: document count, indexed passages, AI answer count, storage bytes, ready/failed documents and recently added files.
+- Account profile, Google connection state, password controls and active sessions.
 
-## Run locally (Windows PowerShell)
+## Local setup (Windows PowerShell)
 
-1. Install Python 3.11 or newer and Git.
-2. Open this project folder in PowerShell.
-3. Create and activate a virtual environment:
+1. Use Python 3.11+ and open this project folder.
+2. Create/activate your virtual environment if you do not already have one:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -52,142 +37,128 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-4. Create your environment file:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-5. Get a Gemini API key from Google AI Studio and put it in `.env`:
-
-```env
-GEMINI_API_KEY=your_real_key_here
-SECRET_KEY=replace_with_a_long_random_secret
-DATABASE_URL=sqlite:///./data/app.db
-```
-
-Generate a strong secret with:
-
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
-
-6. Start the application:
+3. Create `.env` from `.env.example` and set at least:
+   - `GEMINI_API_KEY`
+   - `SECRET_KEY` (use a long random value; do not commit it)
+   - `DATABASE_URL` (keep your existing Neon string, including `sslmode=require`, if using Neon)
+4. Start the app:
 
 ```powershell
 uvicorn app.main:app --reload --port 8000
 ```
 
-7. Open <http://127.0.0.1:8000>. Create an account, upload a text-based PDF/DOCX/TXT, and ask a question. API documentation is at <http://127.0.0.1:8000/docs>.
+Open `http://127.0.0.1:8000` and `/docs` for the API. On startup, DocMind runs an additive schema compatibility migration: it adds new columns and creates new tables only. It does not drop or rewrite existing users, documents, chunks or password hashes. Existing MVP access tokens are intentionally not accepted by the new 15-minute access-token format, so sign in once after upgrading; your accounts and stored data remain in place. Back up the database before upgrading any production environment.
 
-**Important:** the application shell and account flow can be explored without a Gemini key, but document indexing and AI chat require a valid Gemini API key and available API quota.
+## Configure Google Sign-In
 
-## Run with Docker
+1. In [Google Cloud Console](https://console.cloud.google.com/), create/select a project.
+2. Configure the OAuth consent screen and add the test users while the app is in testing mode.
+3. Create an OAuth Client ID of type **Web application**.
+4. Add this Authorized redirect URI exactly:
 
-```bash
-docker build -t docmind .
-docker run --env-file .env -p 8000:8000 -v docmind-data:/app/data docmind
-```
+   `http://127.0.0.1:8000/api/auth/google/callback`
 
-Open <http://localhost:8000>.
-
-## Deploy using free/low-cost services
-
-The simplest first deployment keeps the frontend and backend together in one FastAPI service. You do not need Vercel for this version.
-
-### 1. Push the project to GitHub
-
-Create a new public or private GitHub repository, then from this folder run:
-
-```bash
-git init
-git add .
-git commit -m "Build DocMind RAG application"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/ai-document-intelligence.git
-git push -u origin main
-```
-
-Never commit `.env` or API keys. `.gitignore` excludes `.env`.
-
-### 2. Create a PostgreSQL database
-
-For a free initial setup, choose a managed PostgreSQL provider that currently offers a free tier (for example, Neon). Create a database and copy its PostgreSQL connection string. Free-tier availability, limits, sleep behavior, and retention policies can change; review the provider's current terms and backups before using real customer data.
-
-Set the hosted `DATABASE_URL` to the provider's connection string. If the provider gives a URL beginning with `postgresql://`, this project supports it through `psycopg`.
-
-### 3. Deploy the web service
-
-Create a web service from your GitHub repository on a host that supports Python/ Docker deployments (for example, Render). Choose:
-
-- Runtime: Docker (uses the included `Dockerfile`), or Python.
-- Build command for Python runtime: `pip install -r requirements.txt`
-- Start command for Python runtime: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-
-Add these environment variables in the hosting dashboard:
+5. Put the generated values in `.env`:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/api/auth/google/callback
+APP_BASE_URL=http://127.0.0.1:8000
+```
+
+6. Restart Uvicorn. The **Continue with Google** button is always visible; it becomes functional when both OAuth credentials and the matching redirect URI are configured.
+
+For production, add the deployed callback URL in Google Cloud Console, for example `https://YOUR-DOMAIN/api/auth/google/callback`, then set `APP_BASE_URL` and `GOOGLE_REDIRECT_URI` to the deployed HTTPS values.
+
+## Configure email verification and password recovery (Resend)
+
+1. Create a Resend account and verify a sending domain.
+2. Create an API key.
+3. Configure:
+
+```env
+RESEND_API_KEY=re_xxxxxxxxx
+EMAIL_FROM=DocMind <no-reply@your-verified-domain.com>
+```
+
+In local development only, if Resend is not configured, `AUTH_DEV_RETURN_OTP=true` returns the one-time code in the API response so you can test the flow. Set it to `false` outside local development. In production, email delivery must be configured; codes are never returned by the API.
+
+## Configure Cloudflare R2 (required for production file persistence)
+
+1. Create a private R2 bucket.
+2. Create an R2 API token with object read/write permissions for that bucket.
+3. Configure:
+
+```env
+R2_ACCOUNT_ID=your-account-id
+R2_ACCESS_KEY_ID=your-access-key-id
+R2_SECRET_ACCESS_KEY=your-secret-access-key
+R2_BUCKET_NAME=docmind-files
+R2_ENDPOINT_URL=https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com
+```
+
+Uploads are stored under `users/{user_id}/documents/` with generated object keys. The bucket should remain private. Download requests verify document ownership before reading the object. Local development uses `LOCAL_STORAGE_DIR`; this local fallback is intentionally refused when `ENVIRONMENT=production` and R2 is not configured because Render's local filesystem is ephemeral.
+
+## Neon PostgreSQL and Render deployment
+
+For Neon, use its pooled or direct connection string with SSL required. SQLAlchemy is configured for Psycopg 3 (`postgresql+psycopg://`). Keep the entire URL secret.
+
+Render settings:
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+Set these environment variables in Render (never commit `.env`):
+
+```env
+ENVIRONMENT=production
+APP_BASE_URL=https://YOUR-DOMAIN
+DATABASE_URL=YOUR_NEON_CONNECTION_STRING
+SECRET_KEY=YOUR_LONG_RANDOM_SECRET
+COOKIE_SECURE=true
+AUTH_DEV_RETURN_OTP=false
+GEMINI_API_KEY=YOUR_GEMINI_KEY
 GEMINI_MODEL=gemini-2.5-flash
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
-SECRET_KEY=your_new_long_random_secret
-DATABASE_URL=your_managed_postgresql_connection_string
-MAX_UPLOAD_MB=15
-MAX_CHUNKS_PER_DOCUMENT=500
-ALLOW_REGISTRATION=true
+RESEND_API_KEY=YOUR_RESEND_KEY
+EMAIL_FROM=DocMind <no-reply@your-verified-domain.com>
+GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET=YOUR_GOOGLE_CLIENT_SECRET
+GOOGLE_REDIRECT_URI=https://YOUR-DOMAIN/api/auth/google/callback
+R2_ACCOUNT_ID=YOUR_R2_ACCOUNT_ID
+R2_ACCESS_KEY_ID=YOUR_R2_ACCESS_KEY
+R2_SECRET_ACCESS_KEY=YOUR_R2_SECRET
+R2_BUCKET_NAME=YOUR_BUCKET
+R2_ENDPOINT_URL=https://YOUR_R2_ACCOUNT_ID.r2.cloudflarestorage.com
 ```
 
-Use the host's generated HTTPS URL to open the application. Check `https://YOUR-APP-URL/api/health`; it should return `status: ok` and `ai_configured: true`.
+The startup migration is additive but production upgrades should still be backed up first. Do not use the ZIP's historical SQLite database to overwrite your Neon data. This package deliberately excludes `data/app.db` and local `.env` files.
 
-**Do not use SQLite on an ephemeral free web-service filesystem for a public deployment.** The file can disappear on restart/redeploy and may not be shared across instances. Use managed PostgreSQL for the database. This MVP stores embeddings as JSON in PostgreSQL and computes cosine similarity in Python; this is suitable for a small demo, not a large-scale vector workload.
+## API routes added/updated
 
-### 4. Verify the deployed app
+- `GET /api/config`
+- `POST /api/auth/register`, `POST /api/auth/verify-email`, `POST /api/auth/login`
+- `GET /api/auth/google/start`, `GET /api/auth/google/callback`
+- `POST /api/auth/refresh`, `POST /api/auth/logout`
+- `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`
+- `PATCH /api/auth/profile`, `POST /api/auth/change-password`, `POST /api/auth/set-password`
+- `GET /api/auth/sessions`, `DELETE /api/auth/sessions/{id}`
+- `GET /api/documents`, `GET /api/documents/folders`, `POST /api/documents/upload`
+- `PATCH /api/documents/{id}`, `POST /api/documents/{id}/retry`, `GET /api/documents/{id}/download`, `DELETE /api/documents/{id}`
+- `GET /api/conversations`, `GET/PATCH/DELETE /api/conversations/{id}`
+- `POST /api/chat` (accepts optional `conversation_id` and persists both messages)
 
-- Register a new test account.
-- Upload a small, text-based PDF.
-- Ask a question whose answer is explicitly in the PDF.
-- Check that a source card names the correct file and page.
-- Register a second test account and verify that it cannot see the first account's documents.
-- Delete a test document and verify that it disappears from the library and retrieval results.
+## Important limitations / production checklist
 
-## API endpoints
+- OCR for scanned/image-only PDFs is not included; these return a clear extraction error.
+- Email delivery, Google OAuth and R2 require your own provider credentials. The UI and server routes are implemented, but third-party services cannot work until credentials and provider-side redirect/sender settings are configured.
+- Chat retrieval is per-user and source-grounded, but the current implementation loads that user's chunk vectors for each query; large libraries will benefit from a vector database/index and background ingestion queue.
+- For high-traffic production use, add rate limiting, structured audit logging, a background worker for ingestion, malware scanning, backups and end-to-end integration tests.
+- Never commit `.env`, OAuth secrets, Gemini keys, Resend keys, R2 secrets or database URLs.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | Service and AI configuration status |
-| POST | `/api/auth/register` | Create account |
-| POST | `/api/auth/login` | Sign in and receive JWT |
-| GET | `/api/auth/me` | Current user |
-| GET | `/api/dashboard` | User-specific counts |
-| GET | `/api/documents` | List user's documents |
-| POST | `/api/documents/upload` | Extract, chunk, embed and index a file |
-| DELETE | `/api/documents/{id}` | Delete user's document and chunks |
-| POST | `/api/chat` | Retrieve passages and generate grounded answer |
-| GET | `/docs` | Interactive OpenAPI documentation |
+## Run tests
 
-## Tests
-
-```bash
+```powershell
 pytest -q
 ```
-
-## Current MVP limitations / production hardening
-
-This is a functional portfolio MVP, not yet a compliance-certified commercial SaaS. Before onboarding real customers or sensitive documents, add:
-
-- Email verification, password reset, account deletion, and stronger account recovery.
-- Rate limiting, per-user storage quotas, upload throttling, and Gemini spend controls.
-- Background ingestion jobs for large files; current uploads are processed in the request and can take time.
-- Malware scanning, content-type validation, OCR for scanned PDFs, and stronger file safety controls.
-- Managed vector search (Qdrant or pgvector) when the number of chunks grows; current cosine search loads a user's vectors into application memory.
-- Database migrations (Alembic), automated backups, monitoring, structured audit logs, and error tracking.
-- Privacy policy, terms, retention/deletion policy, and a clear notice about third-party AI processing.
-- HTTPS (provided by the hosting platform), secure secret rotation, and review of the hosting provider's data location/terms.
-
-The app does not persist raw uploaded files; it stores extracted text chunks and embeddings. Deleting a document removes its stored chunks as well.
-
-## Portfolio description
-
-**DocMind — Multi-user AI Document Intelligence (RAG)**
-
-Designed and built a full-stack Retrieval-Augmented Generation application using Python, FastAPI, Gemini embeddings and LLMs. Implemented document ingestion for PDF/DOCX/TXT, overlapping chunking, vector similarity retrieval, user-isolated knowledge bases, JWT authentication, and source-grounded answers. Containerized the application with Docker and prepared it for deployment with PostgreSQL.
