@@ -81,6 +81,44 @@ $('authForm').addEventListener('submit', async e => {
   } catch (err) { $('authError').textContent = err.message; $('authError').classList.remove('hidden'); }
   finally { $('authSubmit').disabled = false; }
 });
+$('easyAccessBtn').addEventListener('click', () => {
+  $('easyAccessPanel').classList.toggle('hidden');
+  $('easyAccessError').classList.add('hidden');
+});
+
+$('easyAccessForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const button = $('easyAccessSubmit');
+  const error = $('easyAccessError');
+
+  error.classList.add('hidden');
+  button.disabled = true;
+  button.textContent = 'Creating your workspace...';
+
+  try {
+    const result = await api('/api/auth/easy-access', {
+      method: 'POST',
+      body: JSON.stringify({
+        full_name: $('easyName').value.trim(),
+        email: $('easyEmail').value.trim().toLowerCase()
+      })
+    }, false);
+
+    setToken(result.access_token);
+    currentUser = result.user;
+
+    $('easyAccessForm').reset();
+    await enterApp();
+
+  } catch (err) {
+    error.textContent = err.message;
+    error.classList.remove('hidden');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Enter DocMind →';
+  }
+});
 $('verifyForm').addEventListener('submit', async e => {
   e.preventDefault(); $('verifyError').classList.add('hidden');
   try {

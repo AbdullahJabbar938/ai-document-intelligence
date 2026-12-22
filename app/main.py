@@ -14,12 +14,16 @@ from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func, desc
 
+
 from app.config import settings
 from app.database import engine, get_db
 from app.models import User, Document, Chunk, VerificationCode, RefreshSession, Conversation, ChatMessage
-from app.schemas import (RegisterRequest, LoginRequest, VerifyCodeRequest, ResetPasswordRequest,
-                         LoginResponse, UserResponse, ChatRequest, ChatResponse, SourceResponse,
-                         ProfileRequest, ChangePasswordRequest, SetPasswordRequest, EmailRequest)
+from app.schemas import (
+    RegisterRequest, LoginRequest, VerifyCodeRequest, ResetPasswordRequest,
+    LoginResponse, UserResponse, ChatRequest, ChatResponse, SourceResponse,
+    ProfileRequest, ChangePasswordRequest, SetPasswordRequest, EmailRequest,
+    EasyAccessRequest
+)
 from app.security import (hash_password, verify_password, create_access_token, get_current_user,
                           user_response, issue_refresh_session, hash_token, is_expired, OAUTH_ONLY_PASSWORD)
 from app.documents import extract_document, extract_document_bytes
@@ -46,6 +50,8 @@ app.add_middleware(
     https_only=settings.cookie_secure or settings.is_production,
     max_age=600,
 )
+
+
 
 REFRESH_COOKIE = "docmind_refresh"
 
@@ -211,6 +217,44 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
         raise HTTPException(status_code=401, detail="Incorrect email or password.")
     if not user.email_verified:
         raise HTTPException(status_code=403, detail="Please verify your email before signing in.")
+    return issue_login(response, request, db, user)
+
+@app.post("/api/auth/easy-access", response_model=LoginResponse)
+def easy_access(
+    payload: EasyAccessRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    if not settings.allow_registration:
+        raise HTTPException(
+            status_code=403,
+            detail="Demo registration is currently disabled."
+        )
+
+    email = normalize_email(str(payload.email))
+
+    existing_user = db.scalar(
+        select(User).where(User.email == email)
+    )
+
+    if existing_user:
+        raise HTTPException(
+            status_code=409,
+            detail="This email already has an account. Please use your normal sign-in."
+        )
+
+    user = User(
+        email=email,
+        full_name=payload.full_name.strip(),
+        password_hash=hash_password(secrets.token_urlsafe(48)),
+        email_verified=False,
+    )
+
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
     return issue_login(response, request, db, user)
 
 
