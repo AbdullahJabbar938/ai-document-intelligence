@@ -1,0 +1,14 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+SQLAlchemy==2.0.40
+PyJWT==2.10.1
+pwdlib[argon2]==0.2.1
+google-genai==1.16.1
+PyMuPDF==1.25.5
+python-docx==1.1.2
+psycopg[binary]==3.2.9
+pydantic-settings==2.9.1
+email-validator==2.2.0
+pytest==8.3.5
+httpx==0.28.1

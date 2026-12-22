@@ -1,0 +1,19 @@
+DOCMIND SAMPLE COMPANY HANDBOOK
+
+Company overview
+Northstar Analytics is a fictional software company founded in 2021. Its mission is to help small businesses make better decisions using accessible data tools. The company has 42 employees and serves customers in the retail, logistics, and professional services sectors.
+
+Working hours and remote work
+The standard working week is Monday through Friday. Core collaboration hours are 10:00 AM to 3:00 PM local team time. Employees may work remotely with manager approval. Teams are expected to document important decisions in the shared project workspace.
+
+Annual leave
+Full-time employees receive 20 days of paid annual leave per calendar year, in addition to applicable public holidays. Leave requests should be submitted to the direct manager at least 10 working days in advance when practical. Unused leave is handled according to the employee's local employment agreement.
+
+Learning and development
+Each employee receives an annual learning budget of 800 US dollars. The budget may be used for relevant courses, books, conferences, or professional certifications with manager approval. Employees should share useful learning outcomes with their team.
+
+Information security
+Employees must use multi-factor authentication for company accounts. Customer data must only be stored in approved company systems. Sensitive information must not be copied into public AI tools unless the company has approved the tool and the data-processing arrangement. Suspected security incidents should be reported to the IT team immediately.
+
+Customer support
+Standard support hours are 9:00 AM to 6:00 PM, Monday through Friday. Critical incidents should be acknowledged within one business hour. Normal support requests should receive an initial response within one business day.
