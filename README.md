@@ -1,6 +1,18 @@
-# DocMind 2.0 — AI Document Intelligence
+# DocMind – AI Document Intelligence
 
-DocMind is a multi-user Retrieval-Augmented Generation (RAG) workspace. Users can sign in with email/password or Google, upload PDF/DOCX/TXT documents, organize files, and ask Gemini questions grounded in retrieved passages. Conversations are saved per user and include source excerpts.
+An AI-powered document intelligence platform built with Python, FastAPI, Gemini, PostgreSQL, and RAG.
+
+### Project Links
+- **Live Demo:** https://ai-document-intelligence-y4ql.onrender.com/
+- **GitHub Repository:** https://github.com/AbdullahJabbar938/ai-document-intelligence
+- **API Documentation:** https://ai-document-intelligence-y4ql.onrender.com/docs
+  
+### Key Features
+- AI-powered document analysis
+- Retrieval-Augmented Generation (RAG)
+- Document upload and processing
+- Context-aware question answering
+- User authentication and document isolation
 
 ## What's implemented
 
